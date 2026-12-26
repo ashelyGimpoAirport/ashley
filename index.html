@@ -1,0 +1,145 @@
+{"a":[1,{"b":"<p>"}]}
+  z<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
+<meta name="robots" content="noindex,nofollow">
+<title>애슐리 근무표</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8102e'/%3E%3Crect x='14' y='18' width='36' height='32' rx='5' fill='%23fff'/%3E%3Crect x='14' y='18' width='36' height='9' rx='4' fill='%23ffe873'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--ink:light-dark(#1d1715,#f3ece8);--mut:light-dark(#76685f,#a8998f);--red:light-dark(#c8102e,#ff5a6a);--olive:light-dark(#5b6b2a,#a9bd6a);--hi:light-dark(#ffe873,#6b5a00);--line:light-dark(#eadfd8,#372b26);--card:light-dark(#fbf6f3,#211915)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 32px}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+input{min-height:54px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);width:100%;font-size:18px}
+input:focus{border-color:var(--red);outline:none}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+header{background:var(--red);color:#fff;padding-top:env(safe-area-inset-top)}
+header .wrap{padding-block:18px 20px}
+h1{margin:0;font-size:28px;line-height:1.05;letter-spacing:-.02em}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px;margin-top:-4px}
+.wks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0;scrollbar-width:none}
+.wks::-webkit-scrollbar{display:none}
+.wks button{flex:none;scroll-snap-align:start;min-height:40px;border-radius:999px;font-size:14px;padding:0 14px}
+.wks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sum{margin:14px 0 4px;font-size:18px}.sum b{color:var(--red)}
+.days{display:grid;gap:10px;margin-top:10px}
+.day{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.day.off{background:transparent;padding:10px 16px;display:flex;justify-content:space-between;color:var(--mut)}
+.dh{display:flex;align-items:baseline;gap:8px;font-weight:800}
+.dh small{color:var(--mut);font-weight:500;font-size:14px}
+.dh .today{color:var(--red);font-size:12px;font-weight:700}
+.time{font-size:30px;font-weight:800;line-height:1.15;margin-top:4px;white-space:nowrap}
+.time mark{background:var(--hi);color:inherit;padding:0 4px;border-radius:4px}
+.lbl{font-size:13px;font-weight:700;color:var(--olive);margin-left:8px;vertical-align:middle}
+.cap{font-size:13px;color:var(--mut);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:15px;background:var(--bg);white-space:nowrap}
+.chip.on{border-color:var(--olive);color:var(--olive);font-weight:700}
+.chip small{color:var(--mut);font-weight:400;margin-left:4px;font-size:12px}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;color:var(--mut);margin-top:14px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
+.sugg button{min-height:40px;border-radius:999px;font-size:15px}
+footer{text-align:center;font-size:13px;color:var(--mut);padding:8px 16px 28px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>애슐리 근무표</h1>
+<p>이름을 입력하면 출근일과 같이 일하는 동료를 알려줘요.</p>
+</div></header>
+<main class="wrap">
+<div class="search">
+<input id="q" type="search" placeholder="이름 입력 (예: 김민지)" autocomplete="off" enterkeyhint="search" aria-label="이름">
+<div class="wks" id="wks" role="group" aria-label="주차 선택"></div>
+</div>
+<div id="res"><div class="empty">근무표를 불러오는 중…</div></div>
+</main>
+<footer id="upd"></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['일','월','화','수','목','금','토'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const md=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
+const wkLabel=s=>`${md(s)} ~ ${md(addD(s,6))}`;
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const TODAY=ymd(new Date()),THISW=ymd(monday(new Date()));
+let weeks={},curW=ls.get('ashley-wk','');
+
+const toMin=t=>{const m=/^(\d{1,2}):?(\d{2})?$/.exec(String(t||'').trim());return m?(+m[1])*60+(+(m[2]||0)):null};
+function overlap(a,b){
+  const as=toMin(a.start),ae=toMin(a.end),bs=toMin(b.start),be=toMin(b.end);
+  if(as==null||ae==null||bs==null||be==null) return a.label&&b.label?a.label===b.label:null;
+  const f=(s,e)=>e<=s?e+1440:e;
+  return as<f(bs,be)&&bs<f(as,ae);
+}
+const norm=s=>String(s||'').replace(/\s/g,'');
+const tt=o=>o.start?o.start+'–'+(o.end||''):o.label||'';
+
+function renderWks(keys){
+  if(!keys.includes(curW)) curW=keys.includes(THISW)?THISW:([...keys].reverse().find(k=>k<THISW)||keys[keys.length-1]||'');
+  $('#wks').innerHTML=keys.map(k=>`<button data-w="${esc(k)}" aria-pressed="${k===curW}">${k===THISW?'이번 주 ':k===addD(THISW,7)?'다음 주 ':''}${esc(wkLabel(k))}</button>`).join('');
+  $('#wks').querySelectorAll('button').forEach(b=>b.onclick=()=>{curW=b.dataset.w;ls.set('ashley-wk',curW);render()});
+  const on=$('#wks [aria-pressed=true]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function render(){
+  const keys=Object.keys(weeks).sort();
+  renderWks(keys);
+  const out=$('#res');
+  if(!keys.length){out.innerHTML='<div class="empty">아직 등록된 근무표가 없어요.</div>';return}
+  const w=weeks[curW],q=norm($('#q').value);
+  if(!q){
+    const names=[...new Set(w.shifts.map(s=>s.name))].sort();
+    out.innerHTML=`<div class="empty">이름을 입력하거나 아래에서 골라 주세요.<div class="sugg">${names.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
+    out.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.n;ls.set('ashley-name',b.dataset.n);render()});
+    return;
+  }
+  const exact=w.shifts.filter(s=>norm(s.name)===q);
+  const mine=exact.length?exact:w.shifts.filter(s=>norm(s.name).includes(q));
+  const who=[...new Set(mine.map(s=>s.name))];
+  if(!mine.length){out.innerHTML=`<div class="empty">${esc(wkLabel(curW))} 주에 ‘${esc($('#q').value)}’ 님 근무가 없어요.</div>`;return}
+  let h=`<div class="sum">${esc(who.join(', '))} 님 · <b>${new Set(mine.map(s=>s.date)).size}일</b> 출근</div><div class="days">`;
+  for(let i=0;i<7;i++){
+    const day=addD(curW,i),d=parse(day);
+    const head=`<div class="dh">${DN[d.getDay()]}요일 <small>${md(day)}</small>${day===TODAY?'<span class="today">오늘</span>':''}</div>`;
+    const my=mine.filter(s=>s.date===day);
+    if(!my.length){h+=`<div class="day off">${head}<span>휴무</span></div>`;continue}
+    h+=`<div class="day">${head}`;
+    my.forEach(s=>{
+      const others=w.shifts.filter(o=>o.date===day&&!who.includes(o.name));
+      const tog=others.filter(o=>overlap(s,o)!==false).sort((a,b)=>(toMin(a.start)??0)-(toMin(b.start)??0));
+      const rest=others.filter(o=>overlap(s,o)===false);
+      h+=`<div class="time"><mark>${esc(s.start||s.end?`${s.start||'?'} – ${s.end||'?'}`:s.label||'근무')}</mark>${s.label&&(s.start||s.end)?`<span class="lbl">${esc(s.label)}</span>`:''}</div>`;
+      h+=`<div class="cap">같이 일하는 동료 ${tog.length}명</div><div class="chips">`+(tog.map(o=>`<span class="chip on">${esc(o.name)}<small>${esc(tt(o))}</small></span>`).join('')||'<span class="mut sm">겹치는 동료 없음</span>')+'</div>';
+      if(rest.length)h+=`<div class="cap">그날 다른 시간대</div><div class="chips">`+rest.map(o=>`<span class="chip">${esc(o.name)}<small>${esc(tt(o))}</small></span>`).join('')+'</div>';
+    });
+    h+='</div>';
+  }
+  out.innerHTML=h+'</div>';
+}
+$('#q').value=ls.get('ashley-name','');
+$('#q').oninput=()=>{ls.set('ashley-name',$('#q').value);render()};
+
+fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  for(const[k,v]of Object.entries(d.weeks||{}))if(v&&v.weekStart&&Array.isArray(v.shifts))weeks[k]=v;
+  if(d.exportedAt){const t=new Date(d.exportedAt);if(!isNaN(t))$('#upd').textContent=`마지막 업데이트 ${t.getMonth()+1}/${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())}`}
+  render();
+}).catch(()=>{$('#res').innerHTML='<div class="empty">근무표를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>'});
+}
+</script>
+</body>
+</html>
